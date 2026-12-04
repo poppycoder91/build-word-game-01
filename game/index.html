@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Kata Kunci — Pecahkan Kata Acak, Buka Kata Kuncinya</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    background: #fdf6e3;
+    color: #22303c;
+    display: flex;
+    justify-content: center;
+  }
+  #app { width: 100%; max-width: 860px; padding: 24px 20px 32px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- header / top bar ---- */
+  header { text-align: center; margin-bottom: 8px; }
+  header h1 { margin: 0; font-size: 52px; letter-spacing: 2px; color: #b45309; }
+  header h1 .key { color: #0e7490; }
+  header p.tagline { margin: 4px 0 0; font-size: 18px; color: #475569; }
+  #topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #22303c; color: #fdf6e3; border-radius: 12px;
+    padding: 10px 16px; margin: 14px 0; font-size: 18px; font-weight: bold;
+  }
+  #topbar .lives { color: #f87171; letter-spacing: 2px; }
+  #topbar .time.low { color: #f87171; }
+
+  /* ---- keyword slots ---- */
+  #keyword-panel { text-align: center; margin: 10px 0 4px; }
+  #keyword-panel .label { font-size: 15px; letter-spacing: 3px; color: #64748b; text-transform: uppercase; }
+  #keyword-slots { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+  .slot {
+    width: 52px; height: 60px; line-height: 60px; font-size: 36px; font-weight: bold;
+    background: #fff; border: 3px solid #0e7490; border-radius: 10px; color: #0e7490;
+    text-align: center;
+  }
+  .slot.locked { border-color: #cbd5e1; color: #cbd5e1; }
+  .slot.open { background: #cffafe; }
+
+  /* ---- round area ---- */
+  #round-label { text-align: center; font-size: 16px; color: #64748b; margin: 12px 0 2px; }
+  #clue {
+    text-align: center; font-size: 22px; font-style: italic; color: #334155;
+    margin: 6px 0 14px; min-height: 28px;
+  }
+  #tiles { display: flex; justify-content: center; gap: 8px; margin: 8px 0 18px; flex-wrap: wrap; }
+  .tile {
+    width: 58px; height: 64px; line-height: 64px; font-size: 38px; font-weight: bold;
+    background: #f59e0b; color: #fff; border-radius: 10px; text-align: center;
+    box-shadow: 0 3px 0 #b45309;
+  }
+  #answer-row { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+  #answer {
+    font-size: 26px; font-weight: bold; letter-spacing: 4px; text-transform: uppercase;
+    text-align: center; width: 320px; padding: 10px 12px;
+    border: 3px solid #0e7490; border-radius: 10px; background: #fff; color: #22303c;
+    outline: none;
+  }
+  #answer:focus { border-color: #f59e0b; }
+  button {
+    font-family: inherit; font-size: 20px; font-weight: bold; cursor: pointer;
+    background: #0e7490; color: #fff; border: none; border-radius: 10px;
+    padding: 10px 26px; box-shadow: 0 3px 0 #155e75;
+  }
+  button:hover { background: #0891b2; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button.big { font-size: 24px; padding: 14px 40px; }
+  button.amber { background: #d97706; box-shadow: 0 3px 0 #92400e; }
+  button.amber:hover { background: #b45309; }
+  #feedback {
+    text-align: center; font-size: 22px; font-weight: bold; min-height: 30px; margin-top: 16px;
+  }
+  #feedback.good { color: #15803d; }
+  #feedback.bad { color: #b91c1c; }
+  #feedback.info { color: #0e7490; }
+  #streak { text-align: center; font-size: 16px; color: #b45309; font-weight: bold; min-height: 22px; }
+
+  /* ---- how to play ---- */
+  .howto {
+    background: #fff; border: 2px solid #e2e8f0; border-radius: 14px;
+    padding: 18px 24px; margin: 18px auto; max-width: 640px; text-align: left;
+    font-size: 18px; line-height: 1.55;
+  }
+  .howto h2 { margin: 0 0 8px; font-size: 22px; color: #0e7490; }
+  .howto ol { margin: 0; padding-left: 22px; }
+  .howto li { margin: 6px 0; }
+  .howto .controls { margin-top: 12px; color: #475569; }
+  .center { text-align: center; }
+  .best { font-size: 18px; color: #64748b; margin-top: 14px; }
+
+  /* ---- end screen ---- */
+  #end-title { text-align: center; font-size: 44px; margin: 18px 0 4px; color: #15803d; }
+  #end-title.lost { color: #b91c1c; }
+  #end-sub { text-align: center; font-size: 20px; color: #475569; margin: 0 0 10px; }
+  #final-score { text-align: center; font-size: 30px; font-weight: bold; margin: 12px 0; }
+  #final-detail { text-align: center; font-size: 18px; color: #475569; line-height: 1.6; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>KATA <span class="key">KUNCI</span></h1>
+    <p class="tagline">Pecahkan 5 kata acak, buka kata kuncinya!</p>
+  </header>
+
+  <!-- Title / how-to-play screen -->
+  <section id="screen-title" class="screen active">
+    <div class="howto">
+      <h2>Cara Main</h2>
+      <ol>
+        <li>Lihat <b>huruf acak</b> dan petunjuknya, lalu susun jadi kata Bahasa Indonesia yang benar.</li>
+        <li>Jawaban benar = <b>+100 poin</b>, dan <b>1 huruf kata kunci terbuka</b>.</li>
+        <li>Jawaban beruntun = bonus <b>+50 poin</b> tiap jawaban.</li>
+        <li>Setelah 5 ronde, <b>ketik kata kuncinya</b> untuk menang — jawaban benar +200 poin plus bonus waktu.</li>
+        <li>Kamu punya <b>90 detik</b> dan <b>3 nyawa</b>. Jawaban salah mengurangi 1 nyawa.</li>
+      </ol>
+      <p class="controls"><b>Kontrol:</b> ketik huruf di keyboard, tekan <b>ENTER</b> untuk menjawab, atau klik tombol JAWAB. Tombol MULAI MAIN / MAIN LAGI bisa diklik.</p>
+    </div>
+    <div class="center">
+      <button id="btn-start" class="big amber">MULAI MAIN</button>
+      <p class="best" id="best-title">Skor terbaik: 0</p>
+    </div>
+  </section>
+
+  <!-- Play screen -->
+  <section id="screen-play" class="screen">
+    <div id="topbar">
+      <span id="hud-score">Skor: 0</span>
+      <span id="hud-time">Waktu: 90</span>
+      <span id="hud-lives" class="lives">&#10084;&#10084;&#10084;</span>
+    </div>
+    <div id="keyword-panel">
+      <div class="label">Kata Kunci</div>
+      <div id="keyword-slots"></div>
+    </div>
+    <p id="round-label">Ronde 1 dari 5</p>
+    <p id="clue"></p>
+    <div id="tiles"></div>
+    <div id="answer-row">
+      <input id="answer" type="text" autocomplete="off" maxlength="12" placeholder="KETIK JAWABAN">
+      <button id="btn-answer">JAWAB</button>
+    </div>
+    <p id="feedback"></p>
+    <p id="streak"></p>
+  </section>
+
+  <!-- End screen -->
+  <section id="screen-end" class="screen">
+    <h2 id="end-title">KATA KUNCI TERBUKA!</h2>
+    <p id="end-sub"></p>
+    <p id="final-score"></p>
+    <p id="final-detail"></p>
+    <div class="center">
+      <button id="btn-again" class="big amber">MAIN LAGI</button>
+      <p class="best" id="best-end"></p>
+    </div>
+  </section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
